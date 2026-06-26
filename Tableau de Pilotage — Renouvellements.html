@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- saved from url=(0023)https://www.google.com/ -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>Tableau de Pilotage — Renouvellements</title>
+<script src="./Tableau de Pilotage — Renouvellements_files/chart.js"></script>
+<style>
+* { margin:0;padding:0;box-sizing:border-box; }
+body { font-family:'Segoe UI',sans-serif;background:#0f1117;color:#e2e8f0;min-height:100vh; }
+.header { background:linear-gradient(135deg,#1a1d2e,#16213e);padding:20px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2d3748;position:sticky;top:0;z-index:100; }
+.header h1 { font-size:20px;font-weight:700;color:#fff; }
+.header h1 span { color:#6c63ff; }
+.header-right { display:flex;align-items:center;gap:16px; }
+.badge { background:#6c63ff22;color:#a78bfa;border:1px solid #6c63ff44;border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600; }
+.last-update { font-size:12px;color:#64748b; }
+.filters-bar { background:#1a1d2e;padding:16px 32px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #2d3748; }
+.filters-bar label { font-size:12px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.5px; }
+select { background:#0f1117;border:1px solid #2d3748;color:#e2e8f0;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer; }
+select:hover { border-color:#6c63ff; }
+.filter-group { display:flex;align-items:center;gap:8px; }
+.btn-reset { background:transparent;border:1px solid #ef4444;color:#ef4444;border-radius:8px;padding:7px 16px;font-size:13px;cursor:pointer; }
+.btn-reset:hover { background:#ef4444;color:#fff; }
+.btn-apply { background:#6c63ff;border:none;color:#fff;border-radius:8px;padding:7px 16px;font-size:13px;cursor:pointer; }
+.main { padding:24px 32px;display:flex;flex-direction:column;gap:24px; }
+.kpi-row { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px; }
+.kpi-card { background:#1a1d2e;border-radius:14px;padding:20px 22px;border:1px solid #2d3748;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s; }
+.kpi-card:hover { transform:translateY(-3px);box-shadow:0 8px 32px #0008; }
+.kpi-card::before { content:'';position:absolute;top:0;left:0;right:0;height:3px; }
+.kpi-card.green::before { background:linear-gradient(90deg,#10b981,#34d399); }
+.kpi-card.blue::before { background:linear-gradient(90deg,#6c63ff,#818cf8); }
+.kpi-card.orange::before { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+.kpi-card.red::before { background:linear-gradient(90deg,#ef4444,#f87171); }
+.kpi-card.purple::before { background:linear-gradient(90deg,#8b5cf6,#a78bfa); }
+.kpi-label { font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.7px;font-weight:600;margin-bottom:10px; }
+.kpi-value { font-size:32px;font-weight:800;color:#fff;line-height:1; }
+.kpi-sub { font-size:12px;margin-top:8px;display:flex;align-items:center;gap:5px; }
+.kpi-sub.up { color:#10b981; } .kpi-sub.down { color:#ef4444; } .kpi-sub.neutral { color:#64748b; }
+.kpi-icon { position:absolute;right:18px;top:18px;font-size:28px;opacity:.18; }
+.section-title { font-size:14px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:10px; }
+.section-title::after { content:'';flex:1;height:1px;background:#2d3748; }
+.grid-2 { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+.grid-3 { display:grid;grid-template-columns:2fr 1fr;gap:20px; }
+.chart-card { background:#1a1d2e;border-radius:14px;padding:22px;border:1px solid #2d3748; }
+.chart-card h3 { font-size:14px;font-weight:700;color:#cbd5e1;margin-bottom:18px; }
+.table-card { background:#1a1d2e;border-radius:14px;padding:22px;border:1px solid #2d3748; }
+.table-card h3 { font-size:14px;font-weight:700;color:#cbd5e1;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center; }
+.table-search { background:#0f1117;border:1px solid #2d3748;color:#e2e8f0;border-radius:8px;padding:5px 12px;font-size:12px;width:180px; }
+table { width:100%;border-collapse:collapse; }
+thead th { font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;padding:10px 12px;text-align:left;border-bottom:1px solid #2d3748;cursor:pointer; }
+thead th:hover { color:#a78bfa; }
+tbody tr:hover { background:#ffffff08; }
+tbody td { padding:10px 12px;font-size:13px;color:#cbd5e1;border-bottom:1px solid #1e2533; }
+.status-badge { display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase; }
+.s-won { background:#10b98120;color:#34d399;border:1px solid #10b98140; }
+.s-lost { background:#ef444420;color:#f87171;border:1px solid #ef444440; }
+.s-pending { background:#f59e0b20;color:#fbbf24;border:1px solid #f59e0b40; }
+.s-at-risk { background:#8b5cf620;color:#a78bfa;border:1px solid #8b5cf640; }
+.health-bar-wrap { width:70px;height:6px;background:#2d3748;border-radius:3px;display:inline-block;overflow:hidden; }
+.health-bar { height:100%;border-radius:3px; }
+.progress-wrap { display:flex;align-items:center;gap:8px; }
+.progress-section { display:flex;flex-direction:column;gap:14px; }
+.prog-header { display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px; }
+.prog-bar-wrap { height:8px;background:#2d3748;border-radius:4px;overflow:hidden; }
+.prog-bar { height:100%;border-radius:4px; }
+.alert-strip { background:#f59e0b15;border:1px solid #f59e0b44;border-radius:10px;padding:12px 18px;display:flex;align-items:center;gap:12px;font-size:13px;color:#fbbf24; }
+.alert-strip.danger { background:#ef444415;border-color:#ef444444;color:#f87171; }
+.donut-legend { display:flex;flex-direction:column;gap:8px;margin-top:14px; }
+.legend-item { display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8; }
+.legend-dot { width:10px;height:10px;border-radius:50%;flex-shrink:0; }
+.legend-val { margin-left:auto;font-weight:700;color:#e2e8f0; }
+.table-scroll { max-height:340px;overflow-y:auto; }
+.table-scroll::-webkit-scrollbar { width:4px; }
+.table-scroll::-webkit-scrollbar-thumb { background:#2d3748;border-radius:4px; }
+</style>
+<style id="claude-agent-animation-styles">
+      @keyframes claude-pulse {
+        0%, 100% { opacity: 0.6; }
+        50% { opacity: 1; }
+      }
+      #claude-agent-glow-border-inner {
+        animation: claude-pulse 2s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #claude-agent-glow-border-inner {
+          animation: none;
+        }
+      }
+    </style></head>
+<body>
+<div class="header">
+  <div><h1>📊 Tableau de Pilotage — <span>Renouvellements</span></h1><div style="font-size:12px;color:#64748b;margin-top:4px">Akeneo · Sales Operations · Q2 2026</div></div>
+  <div class="header-right"><div class="badge">🔴 LIVE</div><div class="last-update">Mis à jour : 26 juin 2026 · 09:14</div></div>
+</div>
+<div class="filters-bar">
+  <div class="filter-group"><label>Région</label><select id="f-region" onchange="af()"><option value="all">Toutes</option><option value="EMEA">EMEA</option><option value="NA">North America</option><option value="APAC">APAC</option></select></div>
+  <div class="filter-group"><label>Segment</label><select id="f-segment" onchange="af()"><option value="all">Tous</option><option value="Enterprise">Enterprise</option><option value="Mid-Market">Mid-Market</option><option value="SMB">SMB</option></select></div>
+  <div class="filter-group"><label>Statut</label><select id="f-status" onchange="af()"><option value="all">Tous</option><option value="Won">Won</option><option value="Lost">Lost</option><option value="Pending">Pending</option><option value="At Risk">At Risk</option></select></div>
+  <div class="filter-group"><label>CSM</label><select id="f-csm" onchange="af()"><option value="all">Tous</option><option value="Sophie M.">Sophie M.</option><option value="Lucas R.">Lucas R.</option><option value="Anaïs D.">Anaïs D.</option><option value="Theo B.">Theo B.</option><option value="Emma L.">Emma L.</option></select></div>
+  <div class="filter-group"><label>Période</label><select id="f-period"><option value="q2">Q2 2026</option><option value="q1">Q1 2026</option><option value="2025">FY 2025</option></select></div>
+  <button class="btn-reset" onclick="rf()">✕ Réinitialiser</button>
+  <button class="btn-apply" onclick="af()">Appliquer</button>
+</div>
+<div class="main">
+  <div><div class="alert-strip danger" style="margin-bottom:8px">⚠️ <strong>3 renouvellements à risque</strong> avec une date d'échéance dans les 7 prochains jours — action requise.</div><div class="alert-strip">📌 Objectif Q2 atteint à <strong>78 %</strong> · Il reste 23 jours pour atteindre les 100 %.</div></div>
+  <div class="section-title">Indicateurs clés</div>
+  <div class="kpi-row">
+    <div class="kpi-card green"><div class="kpi-icon">✅</div><div class="kpi-label">ARR Renouvelé</div><div class="kpi-value" id="kpi-arr">€4.2M</div><div class="kpi-sub up">▲ +12% vs Q2 2025</div></div>
+    <div class="kpi-card blue"><div class="kpi-icon">🎯</div><div class="kpi-label">Taux de Renouvellement</div><div class="kpi-value" id="kpi-rate">82%</div><div class="kpi-sub up">▲ +3pts vs Q1 2026</div></div>
+    <div class="kpi-card orange"><div class="kpi-icon">⏳</div><div class="kpi-label">En attente</div><div class="kpi-value" id="kpi-pending">€1.1M</div><div class="kpi-sub neutral">→ 14 comptes</div></div>
+    <div class="kpi-card red"><div class="kpi-icon">🚨</div><div class="kpi-label">À risque</div><div class="kpi-value" id="kpi-atrisk">€680K</div><div class="kpi-sub down">▼ 8 comptes critiques</div></div>
+    <div class="kpi-card purple"><div class="kpi-icon">📈</div><div class="kpi-label">Upsell généré</div><div class="kpi-value" id="kpi-upsell">€390K</div><div class="kpi-sub up">▲ +27% vs cible</div></div>
+  </div>
+  <div class="section-title">Analyse des renouvellements</div>
+  <div class="grid-2">
+    <div class="chart-card"><h3>📅 ARR Renouvelé par mois (Q2 2026)</h3><canvas id="barChart" height="962" width="1519" style="display: block; box-sizing: border-box; height: 481px; width: 759.5px;"></canvas></div>
+    <div class="chart-card"><h3>🌍 Répartition par Région</h3><canvas id="donutChart" height="1519" width="1519" style="display: block; box-sizing: border-box; height: 759.5px; width: 759.5px;"></canvas><div class="donut-legend" id="donut-legend"><div class="legend-item"><div class="legend-dot" style="background:#6c63ff"></div>EMEA<span class="legend-val">48%</span></div><div class="legend-item"><div class="legend-dot" style="background:#10b981"></div>NA<span class="legend-val">34%</span></div><div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>APAC<span class="legend-val">18%</span></div></div></div>
+  </div>
+  <div class="grid-3">
+    <div class="chart-card"><h3>📉 Évolution du Taux de Renouvellement (12 mois glissants)</h3><canvas id="lineChart" height="1096" width="2056" style="display: block; box-sizing: border-box; height: 548.3px; width: 1028px;"></canvas></div>
+    <div class="chart-card">
+      <h3>🏷️ Par Segment</h3>
+      <div class="progress-section">
+        <div><div class="prog-header"><span>Enterprise</span><span style="color:#6c63ff">88%</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:88%;background:linear-gradient(90deg,#6c63ff,#818cf8)"></div></div></div>
+        <div><div class="prog-header"><span>Mid-Market</span><span style="color:#10b981">81%</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:81%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div></div>
+        <div><div class="prog-header"><span>SMB</span><span style="color:#f59e0b">73%</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:73%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div></div>
+      </div>
+      <div style="margin-top:20px"><h3 style="font-size:13px;font-weight:700;color:#cbd5e1;margin-bottom:12px">👤 Top CSMs (Won ARR)</h3>
+        <div class="progress-section">
+          <div><div class="prog-header"><span>Sophie M.</span><span style="color:#34d399">€1.1M</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:95%;background:#10b981"></div></div></div>
+          <div><div class="prog-header"><span>Lucas R.</span><span style="color:#34d399">€920K</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:80%;background:#6c63ff"></div></div></div>
+          <div><div class="prog-header"><span>Anaïs D.</span><span style="color:#34d399">€840K</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:73%;background:#8b5cf6"></div></div></div>
+          <div><div class="prog-header"><span>Theo B.</span><span style="color:#fbbf24">€610K</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:53%;background:#f59e0b"></div></div></div>
+          <div><div class="prog-header"><span>Emma L.</span><span style="color:#f87171">€380K</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:33%;background:#ef4444"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section-title">Détail des comptes</div>
+  <div class="table-card">
+    <h3>🗃️ Comptes — Renouvellements Q2 2026 <input class="table-search" type="text" placeholder="🔍 Rechercher..." oninput="ft(this.value)"></h3>
+    <div class="table-scroll"><table><thead><tr><th onclick="st(0)">Compte ↕</th><th onclick="st(1)">Région ↕</th><th onclick="st(2)">Segment ↕</th><th onclick="st(3)">ARR ↕</th><th>CSM</th><th onclick="st(5)">Échéance ↕</th><th>Statut</th><th>Health</th></tr></thead><tbody id="tb"><tr><td><strong>Décathlon</strong></td><td>EMEA</td><td>Enterprise</td><td style="font-weight:700;color:#a78bfa">€320K</td><td>Sophie M.</td><td style="color:#f87171;font-weight:700">30/06/2026 <span style="color:#f87171;font-size:10px">(J-4)</span></td><td><span class="status-badge s-at-risk">At Risk</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:38%;background:#ef4444"></div></div><span style="font-size:11px;color:#ef4444">38</span></div></td></tr><tr><td><strong>Carrefour</strong></td><td>EMEA</td><td>Enterprise</td><td style="font-weight:700;color:#a78bfa">€280K</td><td>Lucas R.</td><td style="">15/07/2026</td><td><span class="status-badge s-won">Won</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:91%;background:#10b981"></div></div><span style="font-size:11px;color:#10b981">91</span></div></td></tr><tr><td><strong>L'Oréal</strong></td><td>EMEA</td><td>Enterprise</td><td style="font-weight:700;color:#a78bfa">€210K</td><td>Sophie M.</td><td style="color:#f87171;font-weight:700">01/07/2026 <span style="color:#f87171;font-size:10px">(J-5)</span></td><td><span class="status-badge s-pending">Pending</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:67%;background:#f59e0b"></div></div><span style="font-size:11px;color:#f59e0b">67</span></div></td></tr><tr><td><strong>Leroy Merlin</strong></td><td>EMEA</td><td>Mid-Market</td><td style="font-weight:700;color:#a78bfa">€140K</td><td>Anaïs D.</td><td style="">22/07/2026</td><td><span class="status-badge s-won">Won</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:88%;background:#10b981"></div></div><span style="font-size:11px;color:#10b981">88</span></div></td></tr><tr><td><strong>Sephora</strong></td><td>EMEA</td><td>Mid-Market</td><td style="font-weight:700;color:#a78bfa">€120K</td><td>Theo B.</td><td style="">08/07/2026</td><td><span class="status-badge s-at-risk">At Risk</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:44%;background:#ef4444"></div></div><span style="font-size:11px;color:#ef4444">44</span></div></td></tr><tr><td><strong>FNAC-Darty</strong></td><td>EMEA</td><td>Mid-Market</td><td style="font-weight:700;color:#a78bfa">€98K</td><td>Emma L.</td><td style="">01/08/2026</td><td><span class="status-badge s-pending">Pending</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:72%;background:#f59e0b"></div></div><span style="font-size:11px;color:#f59e0b">72</span></div></td></tr><tr><td><strong>Best Buy</strong></td><td>NA</td><td>Enterprise</td><td style="font-weight:700;color:#a78bfa">€390K</td><td>Sophie M.</td><td style="">18/07/2026</td><td><span class="status-badge s-won">Won</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:94%;background:#10b981"></div></div><span style="font-size:11px;color:#10b981">94</span></div></td></tr><tr><td><strong>Walmart</strong></td><td>NA</td><td>Enterprise</td><td style="font-weight:700;color:#a78bfa">€450K</td><td>Lucas R.</td><td style="color:#f87171;font-weight:700">28/06/2026 <span style="color:#f87171;font-size:10px">(J-2)</span></td><td><span class="status-badge s-at-risk">At Risk</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:31%;background:#ef4444"></div></div><span style="font-size:11px;color:#ef4444">31</span></div></td></tr><tr><td><strong>Target</strong></td><td>NA</td><td>Enterprise</td><td style="font-weight:700;color:#a78bfa">€270K</td><td>Anaïs D.</td><td style="">30/07/2026</td><td><span class="status-badge s-won">Won</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:87%;background:#10b981"></div></div><span style="font-size:11px;color:#10b981">87</span></div></td></tr><tr><td><strong>Macy's</strong></td><td>NA</td><td>Mid-Market</td><td style="font-weight:700;color:#a78bfa">€160K</td><td>Theo B.</td><td style="">10/07/2026</td><td><span class="status-badge s-pending">Pending</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:61%;background:#f59e0b"></div></div><span style="font-size:11px;color:#f59e0b">61</span></div></td></tr><tr><td><strong>Zappos</strong></td><td>NA</td><td>SMB</td><td style="font-weight:700;color:#a78bfa">€48K</td><td>Emma L.</td><td style="">05/08/2026</td><td><span class="status-badge s-won">Won</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:83%;background:#10b981"></div></div><span style="font-size:11px;color:#10b981">83</span></div></td></tr><tr><td><strong>Chewy</strong></td><td>NA</td><td>SMB</td><td style="font-weight:700;color:#a78bfa">€55K</td><td>Emma L.</td><td style="">25/07/2026</td><td><span class="status-badge s-lost">Lost</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:18%;background:#ef4444"></div></div><span style="font-size:11px;color:#ef4444">18</span></div></td></tr><tr><td><strong>Rakuten</strong></td><td>APAC</td><td>Enterprise</td><td style="font-weight:700;color:#a78bfa">€310K</td><td>Lucas R.</td><td style="">12/07/2026</td><td><span class="status-badge s-won">Won</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:90%;background:#10b981"></div></div><span style="font-size:11px;color:#10b981">90</span></div></td></tr><tr><td><strong>Lazada</strong></td><td>APAC</td><td>Mid-Market</td><td style="font-weight:700;color:#a78bfa">€135K</td><td>Anaïs D.</td><td style="">10/08/2026</td><td><span class="status-badge s-pending">Pending</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:70%;background:#f59e0b"></div></div><span style="font-size:11px;color:#f59e0b">70</span></div></td></tr><tr><td><strong>Flipkart</strong></td><td>APAC</td><td>Mid-Market</td><td style="font-weight:700;color:#a78bfa">€118K</td><td>Theo B.</td><td style="">05/07/2026</td><td><span class="status-badge s-at-risk">At Risk</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:41%;background:#ef4444"></div></div><span style="font-size:11px;color:#ef4444">41</span></div></td></tr><tr><td><strong>Tokopedia</strong></td><td>APAC</td><td>SMB</td><td style="font-weight:700;color:#a78bfa">€62K</td><td>Sophie M.</td><td style="">18/08/2026</td><td><span class="status-badge s-won">Won</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:79%;background:#10b981"></div></div><span style="font-size:11px;color:#10b981">79</span></div></td></tr><tr><td><strong>Zalando</strong></td><td>EMEA</td><td>Enterprise</td><td style="font-weight:700;color:#a78bfa">€340K</td><td>Lucas R.</td><td style="">20/07/2026</td><td><span class="status-badge s-won">Won</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:93%;background:#10b981"></div></div><span style="font-size:11px;color:#10b981">93</span></div></td></tr><tr><td><strong>Intermarché</strong></td><td>EMEA</td><td>Mid-Market</td><td style="font-weight:700;color:#a78bfa">€105K</td><td>Emma L.</td><td style="">14/07/2026</td><td><span class="status-badge s-lost">Lost</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:22%;background:#ef4444"></div></div><span style="font-size:11px;color:#ef4444">22</span></div></td></tr><tr><td><strong>Cdiscount</strong></td><td>EMEA</td><td>Mid-Market</td><td style="font-weight:700;color:#a78bfa">€88K</td><td>Anaïs D.</td><td style="">02/08/2026</td><td><span class="status-badge s-pending">Pending</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:65%;background:#f59e0b"></div></div><span style="font-size:11px;color:#f59e0b">65</span></div></td></tr><tr><td><strong>Shopify Plus</strong></td><td>NA</td><td>Enterprise</td><td style="font-weight:700;color:#a78bfa">€220K</td><td>Sophie M.</td><td style="">28/07/2026</td><td><span class="status-badge s-won">Won</span></td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:96%;background:#10b981"></div></div><span style="font-size:11px;color:#10b981">96</span></div></td></tr></tbody></table></div>
+  </div>
+</div>
+<script>
+const D=[
+  {name:"Décathlon",region:"EMEA",segment:"Enterprise",arr:"€320K",csm:"Sophie M.",date:"2026-06-30",status:"At Risk",health:38},
+  {name:"Carrefour",region:"EMEA",segment:"Enterprise",arr:"€280K",csm:"Lucas R.",date:"2026-07-15",status:"Won",health:91},
+  {name:"L'Oréal",region:"EMEA",segment:"Enterprise",arr:"€210K",csm:"Sophie M.",date:"2026-07-01",status:"Pending",health:67},
+  {name:"Leroy Merlin",region:"EMEA",segment:"Mid-Market",arr:"€140K",csm:"Anaïs D.",date:"2026-07-22",status:"Won",health:88},
+  {name:"Sephora",region:"EMEA",segment:"Mid-Market",arr:"€120K",csm:"Theo B.",date:"2026-07-08",status:"At Risk",health:44},
+  {name:"FNAC-Darty",region:"EMEA",segment:"Mid-Market",arr:"€98K",csm:"Emma L.",date:"2026-08-01",status:"Pending",health:72},
+  {name:"Best Buy",region:"NA",segment:"Enterprise",arr:"€390K",csm:"Sophie M.",date:"2026-07-18",status:"Won",health:94},
+  {name:"Walmart",region:"NA",segment:"Enterprise",arr:"€450K",csm:"Lucas R.",date:"2026-06-28",status:"At Risk",health:31},
+  {name:"Target",region:"NA",segment:"Enterprise",arr:"€270K",csm:"Anaïs D.",date:"2026-07-30",status:"Won",health:87},
+  {name:"Macy's",region:"NA",segment:"Mid-Market",arr:"€160K",csm:"Theo B.",date:"2026-07-10",status:"Pending",health:61},
+  {name:"Zappos",region:"NA",segment:"SMB",arr:"€48K",csm:"Emma L.",date:"2026-08-05",status:"Won",health:83},
+  {name:"Chewy",region:"NA",segment:"SMB",arr:"€55K",csm:"Emma L.",date:"2026-07-25",status:"Lost",health:18},
+  {name:"Rakuten",region:"APAC",segment:"Enterprise",arr:"€310K",csm:"Lucas R.",date:"2026-07-12",status:"Won",health:90},
+  {name:"Lazada",region:"APAC",segment:"Mid-Market",arr:"€135K",csm:"Anaïs D.",date:"2026-08-10",status:"Pending",health:70},
+  {name:"Flipkart",region:"APAC",segment:"Mid-Market",arr:"€118K",csm:"Theo B.",date:"2026-07-05",status:"At Risk",health:41},
+  {name:"Tokopedia",region:"APAC",segment:"SMB",arr:"€62K",csm:"Sophie M.",date:"2026-08-18",status:"Won",health:79},
+  {name:"Zalando",region:"EMEA",segment:"Enterprise",arr:"€340K",csm:"Lucas R.",date:"2026-07-20",status:"Won",health:93},
+  {name:"Intermarché",region:"EMEA",segment:"Mid-Market",arr:"€105K",csm:"Emma L.",date:"2026-07-14",status:"Lost",health:22},
+  {name:"Cdiscount",region:"EMEA",segment:"Mid-Market",arr:"€88K",csm:"Anaïs D.",date:"2026-08-02",status:"Pending",health:65},
+  {name:"Shopify Plus",region:"NA",segment:"Enterprise",arr:"€220K",csm:"Sophie M.",date:"2026-07-28",status:"Won",health:96},
+];
+let FA=[...D];
+function pa(a){return parseFloat(a.replace('€','').replace('K','000').replace('M','000000'));}
+function hc(h){return h>=75?'#10b981':h>=50?'#f59e0b':'#ef4444';}
+function sb(s){const m={Won:'s-won',Lost:'s-lost',Pending:'s-pending','At Risk':'s-at-risk'};return '<span class="status-badge '+m[s]+'">'+s+'</span>';}
+function rt(data){
+  const tb=document.getElementById('tb');tb.innerHTML='';
+  data.forEach(a=>{
+    const d=new Date(a.date),df=Math.ceil((d-new Date())/86400000),ds=d.toLocaleDateString('fr-FR');
+    const urg=df<=7&&df>0?'color:#f87171;font-weight:700':'';
+    const utag=df<=7&&df>0?' <span style="color:#f87171;font-size:10px">(J-'+df+')</span>':'';
+    tb.innerHTML+='<tr><td><strong>'+a.name+'</strong></td><td>'+a.region+'</td><td>'+a.segment+'</td><td style="font-weight:700;color:#a78bfa">'+a.arr+'</td><td>'+a.csm+'</td><td style="'+urg+'">'+ds+utag+'</td><td>'+sb(a.status)+'</td><td><div class="progress-wrap"><div class="health-bar-wrap"><div class="health-bar" style="width:'+a.health+'%;background:'+hc(a.health)+'"></div></div><span style="font-size:11px;color:'+hc(a.health)+'">'+a.health+'</span></div></td></tr>';
+  });
+}
+function afd(data){
+  const r=document.getElementById('f-region').value,sg=document.getElementById('f-segment').value,st=document.getElementById('f-status').value,csm=document.getElementById('f-csm').value;
+  return data.filter(a=>(r==='all'||a.region===r)&&(sg==='all'||a.segment===sg)&&(st==='all'||a.status===st)&&(csm==='all'||a.csm===csm));
+}
+function af(){FA=afd(D);rt(FA);uk(FA);}
+function rf(){['f-region','f-segment','f-status','f-csm'].forEach(id=>document.getElementById(id).value='all');document.getElementById('f-period').value='q2';FA=[...D];rt(FA);uk(FA);}
+function ft(q){const l=q.toLowerCase();FA=afd(D).filter(a=>a.name.toLowerCase().includes(l)||a.csm.toLowerCase().includes(l));rt(FA);}
+function uk(data){
+  const won=data.filter(a=>a.status==='Won').reduce((s,a)=>s+pa(a.arr),0);
+  const tot=data.reduce((s,a)=>s+pa(a.arr),0);
+  const rate=tot?Math.round(won/tot*100):0;
+  const pend=data.filter(a=>a.status==='Pending').reduce((s,a)=>s+pa(a.arr),0);
+  const ar=data.filter(a=>a.status==='At Risk').reduce((s,a)=>s+pa(a.arr),0);
+  const fmt=v=>v>=1e6?'€'+(v/1e6).toFixed(1)+'M':'€'+Math.round(v/1000)+'K';
+  document.getElementById('kpi-arr').textContent=fmt(won);
+  document.getElementById('kpi-rate').textContent=rate+'%';
+  document.getElementById('kpi-pending').textContent=fmt(pend);
+  document.getElementById('kpi-atrisk').textContent=fmt(ar);
+}
+let sd={};
+function st(c){sd[c]=!sd[c];const k=['name','region','segment','arr','csm','date'];FA.sort((a,b)=>sd[c]?a[k[c]].localeCompare(b[k[c]]):b[k[c]].localeCompare(a[k[c]]));rt(FA);}
+rt(D);
+window.onload=function(){
+  new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:['Avr','Mai','Juin'],datasets:[{label:'Won',data:[1.1,1.6,1.5],backgroundColor:'#10b98190',borderRadius:6},{label:'Pending',data:[0.4,0.3,0.4],backgroundColor:'#f59e0b90',borderRadius:6},{label:'At Risk',data:[0.2,0.3,0.18],backgroundColor:'#ef444490',borderRadius:6},{label:'Lost',data:[0.15,0.1,0.12],backgroundColor:'#64748b90',borderRadius:6}]},options:{responsive:true,plugins:{legend:{labels:{color:'#94a3b8'}}},scales:{x:{stacked:true,ticks:{color:'#94a3b8'},grid:{color:'#2d374820'}},y:{stacked:true,ticks:{color:'#94a3b8',callback:v=>'€'+v+'M'},grid:{color:'#2d374840'}}}}});
+  const dd={EMEA:48,NA:34,APAC:18},dc=['#6c63ff','#10b981','#f59e0b'];
+  new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{labels:Object.keys(dd),datasets:[{data:Object.values(dd),backgroundColor:dc,borderWidth:0,hoverOffset:8}]},options:{cutout:'68%',responsive:true,plugins:{legend:{display:false}}}});
+  const leg=document.getElementById('donut-legend');Object.entries(dd).forEach(([k,v],i)=>{leg.innerHTML+='<div class="legend-item"><div class="legend-dot" style="background:'+dc[i]+'"></div>'+k+'<span class="legend-val">'+v+'%</span></div>';});
+  new Chart(document.getElementById('lineChart'),{type:'line',data:{labels:['Jul','Aoû','Sep','Oct','Nov','Déc','Jan','Fév','Mar','Avr','Mai','Juin'],datasets:[{label:'Taux de renouvellement',data:[74,77,79,75,78,80,76,81,80,82,83,82],borderColor:'#6c63ff',backgroundColor:'#6c63ff18',fill:true,tension:0.4,pointBackgroundColor:'#6c63ff',pointRadius:4},{label:'Objectif',data:[80,80,80,80,80,80,80,80,80,80,80,80],borderColor:'#10b98166',borderDash:[6,4],pointRadius:0,fill:false}]},options:{responsive:true,plugins:{legend:{labels:{color:'#94a3b8'}}},scales:{x:{ticks:{color:'#94a3b8'},grid:{color:'#2d374820'}},y:{ticks:{color:'#94a3b8',callback:v=>v+'%'},grid:{color:'#2d374840'},min:60,max:100}}}});
+};
+</script>
+<div id="snbc"><div jsname="sM5MNb" aria-live="polite" class="LH3wG"></div></div></body></html>
